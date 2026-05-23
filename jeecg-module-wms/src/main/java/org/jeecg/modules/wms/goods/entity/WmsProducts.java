@@ -4,14 +4,13 @@ import java.io.Serializable;
 import java.io.UnsupportedEncodingException;
 import java.util.Date;
 import java.math.BigDecimal;
-import com.baomidou.mybatisplus.annotation.IdType;
-import com.baomidou.mybatisplus.annotation.TableId;
-import com.baomidou.mybatisplus.annotation.TableName;
-import com.baomidou.mybatisplus.annotation.TableLogic;
+
+import com.baomidou.mybatisplus.annotation.*;
 import org.jeecg.common.constant.ProvinceCityArea;
 import org.jeecg.common.util.SpringContextUtils;
 import lombok.Data;
 import com.fasterxml.jackson.annotation.JsonFormat;
+import org.jeecg.modules.wms.warehouse.entity.WmsWarehouses;
 import org.springframework.format.annotation.DateTimeFormat;
 import org.jeecgframework.poi.excel.annotation.Excel;
 import org.jeecg.common.aspect.annotation.Dict;
@@ -22,7 +21,7 @@ import lombok.experimental.Accessors;
 /**
  * @Description: 商品信息表
  * @Author: jeecg-boot
- * @Date:   2026-05-22
+ * @Date:   2025-04-14
  * @Version: V1.0
  */
 @Data
@@ -65,13 +64,29 @@ public class WmsProducts implements Serializable {
     @Schema(description = "货主id")
     private String ownerId;
 	/**商品编码*/
-	@Excel(name = "商品编码", width = 15)
-    @Schema(description = "商品编码")
+	@Excel(name = "sku编码", width = 15)
+    @Schema(description = "sku编码")
     private String productCode;
 	/**商品条码*/
 	@Excel(name = "商品条码", width = 15)
     @Schema(description = "商品条码")
     private String productBarcode;
+    /**商品规格*/
+    @Excel(name = "商品规格", width = 15)
+    @Schema(description = "商品规格")
+    private String productSpec;
+    /**商品品牌*/
+    @Excel(name = "商品品牌", width = 15)
+    @Schema(description = "商品品牌")
+    private String productBrand;
+    /**商品批次*/
+    @Excel(name = "商品批次", width = 15)
+    @Schema(description = "商品批次")
+    private String productBatch;
+	/**供应商条码*/
+	@Excel(name = "供应商条码", width = 15)
+    @Schema(description = "供应商条码")
+    private String supplierBarcode;
 	/**宽*/
 	@Excel(name = "宽", width = 15)
     @Schema(description = "宽")
@@ -121,24 +136,24 @@ public class WmsProducts implements Serializable {
     @Schema(description = "是否保质期管控")
     private Integer isExpiryControlled;
 	/**状态*/
-	@Excel(name = "状态", width = 15, dicCode = "wms_status")
-    @Dict(dicCode = "wms_status")
+	@Excel(name = "状态", width = 15, dicCode = "dict_item_status")
+	@Dict(dicCode = "wms_status")
     @Schema(description = "状态")
     private String status;
-	/**供应商条码*/
-	@Excel(name = "供应商条码", width = 15)
-    @Schema(description = "供应商条码")
-    private String supplierBarcode;
-	/**商品规格*/
-	@Excel(name = "商品规格", width = 15)
-    @Schema(description = "商品规格")
-    private String productSpec;
-	/**商品批次*/
-	@Excel(name = "商品批次", width = 15)
-    @Schema(description = "商品批次")
-    private String productBatch;
-	/**商品品牌*/
-	@Excel(name = "商品品牌", width = 15)
-    @Schema(description = "商品品牌")
-    private String productBrand;
+
+    //货主名称
+    @TableField(exist = false)
+    private String ownerName;
+
+    //分类名称
+    @TableField(exist = false)
+    private String categoryName;
+
+    //商品图片
+    @TableField(exist = false)
+    private String productImgs;
+
+    //商品品牌名称
+    @TableField(exist = false)
+    private String productBrandName;
 }
