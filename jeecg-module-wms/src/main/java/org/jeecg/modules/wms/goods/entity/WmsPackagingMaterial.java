@@ -22,7 +22,7 @@ import lombok.experimental.Accessors;
 /**
  * @Description: 包材表
  * @Author: jeecg-boot
- * @Date:   2026-05-22
+ * @Date:   2025-06-27
  * @Version: V1.0
  */
 @Data
@@ -94,7 +94,6 @@ public class WmsPackagingMaterial implements Serializable {
     private Double weight;
 	/**状态*/
 	@Excel(name = "状态", width = 15)
-    @Dict(dicCode = "wms_status")
     @Schema(description = "状态")
     private String status;
 }

@@ -151,9 +151,9 @@ spring:
           slow-sql-millis: 5000
       datasource:
         master:
-          url: jdbc:mysql://127.0.0.1:3306/xingchenwms?characterEncoding=UTF-8&useUnicode=true&useSSL=false&tinyInt1isBit=false&allowPublicKeyRetrieval=true&serverTimezone=Asia/Shanghai
+          url: jdbc:mysql://127.0.0.1:3306/xingchenwms-v1.0?characterEncoding=UTF-8&useUnicode=true&useSSL=false&tinyInt1isBit=false&allowPublicKeyRetrieval=true&serverTimezone=Asia/Shanghai
           username: root
-          password: SZG071028
+          password: mysql
           driver-class-name: com.mysql.cj.jdbc.Driver
           # 多数据源配置
           #multi-datasource1:
@@ -215,7 +215,7 @@ jeecg:
   #签名拦截接口
   signUrls: /sys/dict/getDictItems/*,/sys/dict/loadDict/*,/sys/dict/loadDictOrderByValue/*,/sys/dict/loadDictItem/*,/sys/dict/loadTreeData,/sys/api/queryTableDictItemsByCode,/sys/api/queryFilterTableDictInfo,/sys/api/queryTableDictByKeys,/sys/api/translateDictFromTable,/sys/api/translateDictFromTableByKeys,/sys/sendChangePwdSms,/sys/user/sendChangePhoneSms,/sys/sms,/desform/api/sendVerifyCode
   # 本地：local、Minio：minio、阿里云：alioss
-  uploadType: alioss
+  uploadType: local
   # 前端访问地址
   domainUrl:
     pc: http://localhost:3100
@@ -231,8 +231,8 @@ jeecg:
   oss:
     accessKey: ${accessKey}
     secretKey: ${secretKey}
-    endpoint: oss-cn-beijing.aliyuncs.com
-    bucketName: wms-kami
+    endpoint: oss-cn-hangzhou.aliyuncs.com
+    bucketName: jzo2o-oss
     # 短信模板
     sms-template:
       # 签名
@@ -246,7 +246,7 @@ jeecg:
         # 注册账号短信模板编码
         SMS_175430166:
   # 在线预览文件服务器地址配置
-  file-view-domain: https://wms-kami.oss-cn-beijing.aliyuncs.com
+  file-view-domain: https://jzo2o-oss.oss-cn-hangzhou.aliyuncs.com
   # minio文件上传
   minio:
     minio_url: http://minio.jeecg.com

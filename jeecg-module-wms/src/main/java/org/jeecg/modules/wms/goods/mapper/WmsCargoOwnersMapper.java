@@ -9,7 +9,7 @@ import com.baomidou.mybatisplus.core.mapper.BaseMapper;
 /**
  * @Description: 货主表
  * @Author: jeecg-boot
- * @Date:   2026-05-18
+ * @Date:   2025-04-13
  * @Version: V1.0
  */
 public interface WmsCargoOwnersMapper extends BaseMapper<WmsCargoOwners> {

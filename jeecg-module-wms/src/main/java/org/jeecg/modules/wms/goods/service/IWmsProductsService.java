@@ -6,9 +6,19 @@ import com.baomidou.mybatisplus.extension.service.IService;
 /**
  * @Description: 商品信息表
  * @Author: jeecg-boot
- * @Date:   2026-05-22
+ * @Date:   2025-04-14
  * @Version: V1.0
  */
 public interface IWmsProductsService extends IService<WmsProducts> {
+
+    /**
+     * 添加商品
+     */
+    void add(WmsProducts wmsProducts);
+
+    /**
+     * 修改商品
+     */
+    void edit(WmsProducts wmsProducts);
 
 }
