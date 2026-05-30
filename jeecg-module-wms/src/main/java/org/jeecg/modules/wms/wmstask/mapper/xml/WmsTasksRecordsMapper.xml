@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="org.jeecg.modules.wms.wmstask.mapper.WmsTasksRecordsMapper">
+    <select id="queryTaskRecordsList" parameterType="org.jeecg.modules.wms.wmstask.entity.WmsTasksRecords"
+            resultType="org.jeecg.modules.wms.wmstask.entity.WmsTasksRecords">
+        SELECT wtr.*, wp.product_name, ww.warehouse_name, wsio.order_number AS stock_in_order_number, wco.owner_name
+        FROM wms_tasks_records wtr
+        LEFT JOIN wms_products wp ON wtr.product_id = wp.id
+        LEFT JOIN wms_warehouses ww ON wtr.target_warehouse_id = ww.id
+        LEFT JOIN wms_stock_in_orders wsio ON wtr.stock_in_order_id = wsio.id
+        LEFT JOIN wms_cargo_owners wco ON wp.owner_id = wco.id
+        where 1=1
+        <!--精确查询任务号-->
+        <if test="taskNumber != null and taskNumber !=''">
+            and wtr.task_number = #{taskNumber}
+        </if>
+        <if test="taskType != null and taskType !=''">
+            and wtr.task_type = #{taskType}
+        </if>
+        order by wtr.create_time desc
+    </select>
+</mapper>

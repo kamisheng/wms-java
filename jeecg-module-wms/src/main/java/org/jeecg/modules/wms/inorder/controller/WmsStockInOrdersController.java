@@ -13,6 +13,10 @@ import java.util.HashMap;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 
+import org.jeecg.modules.wms.goods.entity.WmsCargoOwners;
+import org.jeecg.modules.wms.goods.service.IWmsCargoOwnersService;
+import org.jeecg.modules.wms.warehouse.entity.WmsWarehouses;
+import org.jeecg.modules.wms.warehouse.service.IWmsWarehousesService;
 import org.jeecgframework.poi.excel.ExcelImportUtil;
 import org.jeecgframework.poi.excel.def.NormalExcelConstants;
 import org.jeecgframework.poi.excel.entity.ExportParams;
@@ -61,6 +65,10 @@ public class WmsStockInOrdersController {
 	private IWmsStockInOrdersService wmsStockInOrdersService;
 	@Autowired
 	private IWmsStockInOrderItemsService wmsStockInOrderItemsService;
+	@Autowired
+	private IWmsCargoOwnersService wmsCargoOwnersService;
+	@Autowired
+	private IWmsWarehousesService wmsWarehousesService;
 	
 	/**
 	 * 分页列表查询
@@ -79,8 +87,21 @@ public class WmsStockInOrdersController {
 								   @RequestParam(name="pageSize", defaultValue="10") Integer pageSize,
 								   HttpServletRequest req) {
         QueryWrapper<WmsStockInOrders> queryWrapper = QueryGenerator.initQueryWrapper(wmsStockInOrders, req.getParameterMap());
-		Page<WmsStockInOrders> page = new Page<WmsStockInOrders>(pageNo, pageSize);
+		Page<WmsStockInOrders> page = new Page<>(pageNo, pageSize);
 		IPage<WmsStockInOrders> pageList = wmsStockInOrdersService.page(page, queryWrapper);
+
+		List<String> ownerIds = pageList.getRecords().stream().map(WmsStockInOrders::getOwnerId).filter(id -> id != null).toList();
+		List<String> warehouseIds = pageList.getRecords().stream().map(WmsStockInOrders::getWarehouseId).filter(id -> id != null).toList();
+		List<WmsCargoOwners> wmsCargoOwners = ownerIds.isEmpty() ? List.of() : wmsCargoOwnersService.listByIds(ownerIds);
+		List<WmsWarehouses> wmsWarehouses = warehouseIds.isEmpty() ? List.of() : wmsWarehousesService.listByIds(warehouseIds);
+
+		pageList.getRecords().forEach(item -> {
+			WmsCargoOwners wmsCargoOwners1 = wmsCargoOwners.stream().filter(owner -> owner.getId().equals(item.getOwnerId())).findFirst().orElse(new WmsCargoOwners());
+			WmsWarehouses wmsWarehouses1 = wmsWarehouses.stream().filter(warehouse -> warehouse.getId().equals(item.getWarehouseId())).findFirst().orElse(new WmsWarehouses());
+			item.setOwnerName(wmsCargoOwners1.getOwnerName());
+			item.setWarehouseName(wmsWarehouses1.getWarehouseName());
+
+		});
 		return Result.OK(pageList);
 	}
 	
@@ -120,6 +141,36 @@ public class WmsStockInOrdersController {
 		wmsStockInOrdersService.updateMain(wmsStockInOrders, wmsStockInOrdersPage.getWmsStockInOrderItemsList());
 		return Result.OK("编辑成功!");
 	}
+
+	 /**
+	  *  提交审核
+	  *
+      */
+	 @AutoLog(value = "入库单主表-提交审核")
+	 @Operation(summary="入库单主表-提交审核")
+	 @RequestMapping(value = "/submitAudit",  method = {RequestMethod.PUT,RequestMethod.POST})
+	public Result<String> submitAudit(@RequestBody WmsStockInOrdersPage wmsStockInOrdersPage) {
+		WmsStockInOrders wmsStockInOrders = new WmsStockInOrders();
+		BeanUtils.copyProperties(wmsStockInOrdersPage, wmsStockInOrders);
+		wmsStockInOrdersService.submitAudit(wmsStockInOrders);
+		return Result.OK("提交审核成功！");
+	}
+
+	 /**
+	  *  审核
+	  *
+	  * @param wmsStockInOrdersPage
+	  * @return
+	  */
+	 @AutoLog(value = "审核")
+	 @Operation(summary="审核")
+	 @RequestMapping(value = "/audit",  method = {RequestMethod.PUT,RequestMethod.POST})
+	 public Result<String> audit(@RequestBody WmsStockInOrdersPage wmsStockInOrdersPage) {
+		 WmsStockInOrders wmsStockInOrders = new WmsStockInOrders();
+		 BeanUtils.copyProperties(wmsStockInOrdersPage, wmsStockInOrders);
+		 wmsStockInOrdersService.audit(wmsStockInOrders);
+		 return Result.OK("提交成功！");
+	 }
 	
 	/**
 	 *   通过id删除

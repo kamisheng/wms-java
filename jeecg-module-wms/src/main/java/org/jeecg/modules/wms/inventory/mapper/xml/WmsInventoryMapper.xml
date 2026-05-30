@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="org.jeecg.modules.wms.inventory.mapper.WmsInventoryMapper">
+
+    <select id="queryInventoryList" parameterType="org.jeecg.modules.wms.inventory.entity.WmsInventory"
+            resultType="org.jeecg.modules.wms.inventory.entity.WmsInventory">
+        SELECT wi.*,
+               ww.warehouse_name,
+               wco.owner_code,
+               wco.owner_name,
+               wp.product_code,
+               wp.product_name,
+               wsl.location_type,
+               wsz.zone_type
+        FROM wms_inventory wi
+        LEFT JOIN wms_warehouses ww ON wi.warehouse_id = ww.id
+        LEFT JOIN wms_cargo_owners wco ON wi.owner_id = wco.id
+        LEFT JOIN wms_products wp ON wi.product_id = wp.id
+        LEFT JOIN wms_storage_locations wsl ON wi.location_code = wsl.location_code
+        LEFT JOIN wms_storage_zones wsz ON wsl.zone_id = wsz.id
+        where 1=1
+    </select>
+
+</mapper>

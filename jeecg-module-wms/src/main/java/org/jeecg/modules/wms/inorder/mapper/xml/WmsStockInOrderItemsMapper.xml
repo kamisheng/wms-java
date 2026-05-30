@@ -9,8 +9,8 @@
 			 order_id = #{mainId} 	</delete>
 	
 	<select id="selectByMainId" parameterType="java.lang.String" resultType="org.jeecg.modules.wms.inorder.entity.WmsStockInOrderItems">
-		SELECT * 
-		FROM  wms_stock_in_order_items
+		SELECT a.*, b.product_name, b.product_code
+		FROM  wms_stock_in_order_items a LEFT JOIN wms_products b on a.product_id = b.id
 		WHERE
 			 order_id = #{mainId} 	</select>
 </mapper>
