@@ -46,4 +46,14 @@ public interface IWmsStockInOrdersService extends IService<WmsStockInOrders> {
 	public void delBatchMain (Collection<? extends Serializable> idList);
 
 	void add(WmsStockInOrders wmsStockInOrders);
+
+	void submitAudit(WmsStockInOrders wmsStockInOrders);
+
+	void audit(WmsStockInOrders wmsStockInOrders);
+	/**
+	 * 更新收货完成状态
+	 * @param stockInOrderId 入库单id
+	 * @return 更新后的入库单状态
+	 */
+	String updateReceivedStatus(String stockInOrderId);
 }

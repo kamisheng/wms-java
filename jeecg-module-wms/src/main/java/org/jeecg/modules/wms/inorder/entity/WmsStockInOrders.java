@@ -1,12 +1,11 @@
 package org.jeecg.modules.wms.inorder.entity;
 
+import java.io.Serial;
 import java.io.Serializable;
 import java.io.UnsupportedEncodingException;
 import java.util.Date;
-import com.baomidou.mybatisplus.annotation.IdType;
-import com.baomidou.mybatisplus.annotation.TableId;
-import com.baomidou.mybatisplus.annotation.TableName;
-import com.baomidou.mybatisplus.annotation.TableLogic;
+
+import com.baomidou.mybatisplus.annotation.*;
 import org.jeecg.common.constant.ProvinceCityArea;
 import org.jeecg.common.util.SpringContextUtils;
 import lombok.Data;
@@ -27,6 +26,7 @@ import io.swagger.v3.oas.annotations.media.Schema;
 @Data
 @TableName("wms_stock_in_orders")
 public class WmsStockInOrders implements Serializable {
+    @Serial
     private static final long serialVersionUID = 1L;
 
 	/**主键*/
@@ -104,4 +104,14 @@ public class WmsStockInOrders implements Serializable {
 	@Excel(name = "仓库", width = 15)
     @Schema(description = "仓库")
     private java.lang.String warehouseId;
+    /**仓库名称*/
+    @Excel(name = "仓库名称", width = 15)
+    @Schema(description = "仓库名称")
+    @TableField(exist = false)
+    private java.lang.String warehouseName;
+    /**货主*/
+    @Excel(name = "货主", width = 15)
+    @Schema(description = "货主")
+    @TableField(exist = false)
+    private java.lang.String ownerName;
 }
