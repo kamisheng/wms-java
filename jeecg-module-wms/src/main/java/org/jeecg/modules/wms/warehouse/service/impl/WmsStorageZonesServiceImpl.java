@@ -1,6 +1,9 @@
 package org.jeecg.modules.wms.warehouse.service.impl;
 
-import org.jeecg.modules.wms.config.WarehouseDictEnum;
+import com.baomidou.mybatisplus.core.metadata.IPage;
+import com.baomidou.mybatisplus.extension.plugins.pagination.PageDTO;
+import com.github.pagehelper.Page;
+import com.github.pagehelper.PageHelper;
 import org.jeecg.modules.wms.warehouse.entity.WmsStorageZones;
 import org.jeecg.modules.wms.warehouse.mapper.WmsStorageZonesMapper;
 import org.jeecg.modules.wms.warehouse.service.IWmsStorageZonesService;
@@ -8,38 +11,28 @@ import org.springframework.stereotype.Service;
 
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 
+import java.util.List;
+
 /**
- * @Description: 储区表
+ * @Description: 库区表
  * @Author: jeecg-boot
- * @Date:   2026-05-20
+ * @Date:   2025-04-09
  * @Version: V1.0
  */
 @Service
 public class WmsStorageZonesServiceImpl extends ServiceImpl<WmsStorageZonesMapper, WmsStorageZones> implements IWmsStorageZonesService {
 
     @Override
-    public void enable(String id) {
-        WmsStorageZones byId = this.getById(id);
-        if(byId==null) {
-            throw new RuntimeException("储区不存在！");
-        }
-        if((WarehouseDictEnum.STATUS_ACTIVE.getCode().equals(byId.getStatus()))) {
-            throw new RuntimeException("储区已启用！");
-        }
-        byId.setStatus(WarehouseDictEnum.STATUS_ACTIVE.getCode());
-        updateById(byId);
-    }
-
-    @Override
-    public void disable(String id) {
-        WmsStorageZones byId = this.getById(id);
-        if(byId==null) {
-            throw new RuntimeException("储区不存在！");
-        }
-        if(!(WarehouseDictEnum.STATUS_ACTIVE.getCode().equals(byId.getStatus()))) {
-            throw new RuntimeException("储区状态为'启用'时方可禁用");
-        }
-        byId.setStatus(WarehouseDictEnum.STATUS_INACTIVE.getCode());
-        updateById(byId);
+    public IPage<WmsStorageZones> queryList(WmsStorageZones wmsStorageZones, Integer pageNo, Integer pageSize) {
+        //开启分页查询,当执行查询时，插件进行相关的sql拦截进行分页操作，返回一个page对象
+        Page<WmsStorageZones> page = PageHelper.startPage(pageNo, pageSize);
+        List<WmsStorageZones> list = baseMapper.queryList(wmsStorageZones);
+        PageDTO<WmsStorageZones> wmsStorageZonesPageDTO = new PageDTO<>();
+        wmsStorageZonesPageDTO.setRecords(list);
+        wmsStorageZonesPageDTO.setTotal(page.getTotal());
+        wmsStorageZonesPageDTO.setSize(page.getPageSize());
+        wmsStorageZonesPageDTO.setCurrent(page.getPageNum());
+        wmsStorageZonesPageDTO.setPages(page.getPages());
+        return wmsStorageZonesPageDTO;
     }
 }

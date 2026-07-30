@@ -1,4 +1,4 @@
-//package org.jeecg.modules.ngalain.service.impl;
+package org.jeecg.modules.ngalain.service.impl;//package org.jeecg.modules.ngalain.service.impl;
 //
 //import com.alibaba.fastjson.JSONArray;
 //import com.alibaba.fastjson.JSONObject;

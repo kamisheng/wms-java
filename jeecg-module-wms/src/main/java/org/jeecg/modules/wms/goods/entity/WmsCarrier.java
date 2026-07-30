@@ -22,7 +22,7 @@ import lombok.experimental.Accessors;
 /**
  * @Description: 承运商
  * @Author: jeecg-boot
- * @Date:   2026-05-22
+ * @Date:   2025-06-19
  * @Version: V1.0
  */
 @Data
@@ -117,7 +117,6 @@ public class WmsCarrier implements Serializable {
     @Schema(description = "账户持有人")
     private String accountHolder;
 	/**状态*/
-    @Dict(dicCode = "wms_status")
 	@Excel(name = "状态", width = 15)
     @Schema(description = "状态")
     private String status;

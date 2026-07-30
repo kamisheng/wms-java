@@ -112,7 +112,7 @@ public class AiragKnowledgeDocServiceImpl extends ServiceImpl<AiragKnowledgeDocM
         return rebuildDocument(docIds);
     }
 
-    @Transactional(rollbackFor = {java.lang.Exception.class})
+    @Transactional(rollbackFor = {Exception.class})
     @Override
     public Result<?> rebuildDocument(String docIds) {
         AssertUtils.assertNotEmpty("请选择要重建的文档", docIds);
@@ -230,7 +230,7 @@ public class AiragKnowledgeDocServiceImpl extends ServiceImpl<AiragKnowledgeDocM
         return Result.ok("success");
     }
 
-    @Transactional(rollbackFor = {java.lang.Exception.class})
+    @Transactional(rollbackFor = {Exception.class})
     @Override
     public Result<?> importDocumentFromZip(String knowId, MultipartFile zipFile) {
         AssertUtils.assertNotEmpty("请先选择知识库", knowId);

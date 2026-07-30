@@ -1,4 +1,4 @@
-//package org.jeecg.modules.ngalain.controller;
+package org.jeecg.modules.ngalain.controller;//package org.jeecg.modules.ngalain.controller;
 //
 //import java.util.ArrayList;
 //import java.util.List;

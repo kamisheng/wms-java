@@ -79,5 +79,5 @@ public class SysRole implements Serializable {
     private Date updateTime;
 
     /**租户ID*/
-    private java.lang.Integer tenantId;
+    private Integer tenantId;
 }
