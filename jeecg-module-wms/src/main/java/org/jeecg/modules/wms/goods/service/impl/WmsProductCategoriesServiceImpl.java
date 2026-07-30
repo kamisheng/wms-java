@@ -1,12 +1,11 @@
 package org.jeecg.modules.wms.goods.service.impl;
 
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
-import jakarta.annotation.Resource;
 import org.jeecg.common.exception.JeecgBootException;
-import org.jeecg.common.util.RedisUtil;
 import org.jeecg.common.util.oConvertUtils;
 import org.jeecg.common.system.vo.SelectTreeModel;
 import org.jeecg.modules.wms.goods.entity.WmsProductCategories;
+import org.jeecg.modules.wms.goods.entity.WmsProducts;
 import org.jeecg.modules.wms.goods.mapper.WmsProductCategoriesMapper;
 import org.jeecg.modules.wms.goods.service.IWmsProductCategoriesService;
 import org.springframework.stereotype.Service;
@@ -21,14 +20,12 @@ import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 /**
  * @Description: 商品类别
  * @Author: jeecg-boot
- * @Date:   2026-05-22
+ * @Date:   2025-04-13
  * @Version: V1.0
  */
 @Service
 public class WmsProductCategoriesServiceImpl extends ServiceImpl<WmsProductCategoriesMapper, WmsProductCategories> implements IWmsProductCategoriesService {
 
-    @Resource
-    private RedisUtil redisUtil;
 	@Override
 	public void addWmsProductCategories(WmsProductCategories wmsProductCategories) {
 	   //新增时设置hasChild为0
@@ -43,28 +40,30 @@ public class WmsProductCategoriesServiceImpl extends ServiceImpl<WmsProductCateg
 				baseMapper.updateById(parent);
 			}
 		}
-        //自动生成节点编码
-        String code = generateOwnerCode(wmsProductCategories);
-        wmsProductCategories.setCategoryCode(code);
+        //设置分类的编号
+        String code = generateCode(wmsProductCategories.getParentId());
+        wmsProductCategories.setCategoryCode( code);
         baseMapper.insert(wmsProductCategories);
 	}
 
-    /**
-     * 生成节点编码
-     */
-    public String generateOwnerCode(WmsProductCategories wmsProductCategories) {
-        long wmsProductCategoriesCode = 0;
-        if (wmsProductCategories.getParentId() == null
-                || IWmsProductCategoriesService.ROOT_PID_VALUE.equals(wmsProductCategories.getParentId())) {
-            wmsProductCategoriesCode = redisUtil.incr("WMS_PRODUCT_CATEGORIES_CODE", 1);
-            return String.format("%02d", wmsProductCategoriesCode);
+    public String generateCode(String parentId) {
+        //编码规则：第一级分类为两位编号，第二级为四位编码(前两位为父类编号，后两位为自身编号)，依次类推
+        //如果parentId为空则查询所有根节点数量，新节点编号为所有分类数量+1
+        if(oConvertUtils.isEmpty(parentId)||parentId.equals(IWmsProductCategoriesService.ROOT_PID_VALUE)){
+            List<WmsProductCategories> list = baseMapper.selectList(new QueryWrapper<WmsProductCategories>().eq("parent_id", IWmsProductCategoriesService.ROOT_PID_VALUE));
+            int i = list.size() + 1;
+            return String.format("%02d", i);
+        }else{
+            //查询父节点
+            WmsProductCategories parent = baseMapper.selectById(parentId);
+            //查询该节点的下属节点
+            List<WmsProductCategories> list = baseMapper.selectList(new QueryWrapper<WmsProductCategories>().eq("parent_id",parentId));
+            int i = list.size() + 1;
+            //新节点编码为父节点编码+i
+            String code = parent.getCategoryCode() + String.format("%02d", i);
+            return code;
         }
-        String parentId = wmsProductCategories.getParentId();
-        String categoryCode = this.getById(parentId).getCategoryCode();
-        wmsProductCategoriesCode = redisUtil.incr("WMS_PRODUCT_CATEGORIES_CODE:" + categoryCode, 1);
-        return categoryCode + String.format("%02d", wmsProductCategoriesCode);
     }
-	
 	@Override
 	public void updateWmsProductCategories(WmsProductCategories wmsProductCategories) {
 		WmsProductCategories entity = this.getById(wmsProductCategories.getId());
@@ -84,7 +83,7 @@ public class WmsProductCategoriesServiceImpl extends ServiceImpl<WmsProductCateg
 		}
 		baseMapper.updateById(wmsProductCategories);
 	}
-	
+
 	@Override
 	@Transactional(rollbackFor = Exception.class)
 	public void deleteWmsProductCategories(String id) throws JeecgBootException {
@@ -122,7 +121,7 @@ public class WmsProductCategoriesServiceImpl extends ServiceImpl<WmsProductCateg
             baseMapper.deleteById(id);
         }
 	}
-	
+
 	@Override
     public List<WmsProductCategories> queryTreeListNoPage(QueryWrapper<WmsProductCategories> queryWrapper) {
         List<WmsProductCategories> dataList = baseMapper.selectList(queryWrapper);

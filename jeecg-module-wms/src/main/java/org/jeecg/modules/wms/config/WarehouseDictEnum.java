@@ -1,11 +1,14 @@
 package org.jeecg.modules.wms.config;
 
+import lombok.Getter;
+
 /**
  * @author Mr.M
  * @version 1.0
  * @description 仓储管理系统数据字典枚举
  * @date 2025/5/20 18:01
  */
+@Getter
 public enum WarehouseDictEnum {
 
     /* 通用状态  */
@@ -169,6 +172,7 @@ public enum WarehouseDictEnum {
     PACKAGE_TYPE_BULK("BULK", "大宗");
 
 
+    // Getters
     private final String code;
     private final String desc;
 
@@ -184,15 +188,6 @@ public enum WarehouseDictEnum {
             }
         }
         throw new IllegalArgumentException("未知编码: " + code);
-    }
-
-    // Getters
-    public String getCode() {
-        return code;
-    }
-
-    public String getDesc() {
-        return desc;
     }
 
     @Override

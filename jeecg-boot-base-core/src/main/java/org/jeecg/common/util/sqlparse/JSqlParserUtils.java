@@ -1,4 +1,4 @@
-//package org.jeecg.common.util.sqlparse;
+package org.jeecg.common.util.sqlparse;//package org.jeecg.common.util.sqlparse;
 //
 //import lombok.extern.slf4j.Slf4j;
 //import net.sf.jsqlparser.JSQLParserException;

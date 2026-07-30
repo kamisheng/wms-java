@@ -89,7 +89,7 @@ public class SysDepart implements Serializable {
     @DateTimeFormat(pattern="yyyy-MM-dd HH:mm:ss")
 	private Date updateTime;
 	/**租户ID*/
-	private java.lang.Integer tenantId;
+	private Integer tenantId;
 
 	/**是否有叶子节点: 1是0否*/
 	private Integer izLeaf;

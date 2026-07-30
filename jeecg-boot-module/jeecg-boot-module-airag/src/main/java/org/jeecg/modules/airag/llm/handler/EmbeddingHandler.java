@@ -19,6 +19,7 @@ import dev.langchain4j.store.embedding.EmbeddingSearchRequest;
 import dev.langchain4j.store.embedding.EmbeddingStore;
 import dev.langchain4j.store.embedding.EmbeddingStoreIngestor;
 import dev.langchain4j.store.embedding.pgvector.PgVectorEmbeddingStore;
+import jakarta.annotation.Resource;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.io.FilenameUtils;
 import org.apache.tika.parser.AutoDetectParser;
@@ -38,6 +39,11 @@ import org.jeecg.modules.airag.llm.entity.AiragModel;
 import org.jeecg.modules.airag.llm.service.IAiragKnowledgeService;
 import org.jeecg.modules.airag.llm.service.IAiragModelService;
 import org.jetbrains.annotations.NotNull;
+import org.springframework.ai.transformer.splitter.TokenTextSplitter;
+import org.springframework.ai.vectorstore.SearchRequest;
+import org.springframework.ai.vectorstore.filter.Filter;
+import org.springframework.ai.vectorstore.filter.FilterExpressionBuilder;
+import org.springframework.ai.vectorstore.pgvector.PgVectorStore;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Lazy;
@@ -67,6 +73,9 @@ public class EmbeddingHandler implements IEmbeddingHandler {
 
     @Autowired
     EmbedStoreConfigBean embedStoreConfigBean;
+
+    @Resource
+    private PgVectorStore pgVectorStore;
 
     @Autowired
     @Lazy
@@ -128,6 +137,7 @@ public class EmbeddingHandler implements IEmbeddingHandler {
         AssertUtils.assertNotEmpty("文档不能为空", doc);
         // 读取文档
         String content = doc.getContent();
+        String docId = doc.getId();
         // 向量化并存储
         if (oConvertUtils.isEmpty(content)) {
             switch (doc.getType()) {
@@ -149,27 +159,51 @@ public class EmbeddingHandler implements IEmbeddingHandler {
         }
         //update-end---author:chenrui ---date:20250307  for：[QQYUN-11443]【AI】是不是应该把标题也生成到向量库里，标题一般是有意义的------------
 
-        // 向量化 date:2025/2/18
-        AiragModel model = getEmbedModelData(airagKnowledge.getEmbedId());
-        AiModelOptions modelOp = buildModelOptions(model);
-        EmbeddingModel embeddingModel = AiModelFactory.createEmbeddingModel(modelOp);
-        EmbeddingStore<TextSegment> embeddingStore = getEmbedStore(model);
-        // 删除旧数据
-        embeddingStore.removeAll(metadataKey(EMBED_STORE_METADATA_DOCID).isEqualTo(doc.getId()));
+        FilterExpressionBuilder filterExpressionBuilder = new FilterExpressionBuilder();
+        Filter.Expression expression = filterExpressionBuilder.eq(EMBED_STORE_METADATA_DOCID, docId).build();
+        pgVectorStore.delete(expression);
+        //创建元信息
+        Map<String, Object> metadata = new HashMap<>();
+        metadata.put(EMBED_STORE_METADATA_DOCID, doc.getId());
+        metadata.put(EMBED_STORE_METADATA_KNOWLEDGEID, doc.getKnowledgeId());
+        metadata.put(EMBED_STORE_METADATA_DOCNAME, FilenameUtils.getName(doc.getTitle()));
+        // 构建文档
+        org.springframework.ai.document.Document document = new org.springframework.ai.document.Document(content, metadata);
         // 分段器
-        DocumentSplitter splitter = DocumentSplitters.recursive(DEFAULT_SEGMENT_SIZE, DEFAULT_OVERLAP_SIZE, new OpenAiTokenizer());
-        // 分段并存储
-        EmbeddingStoreIngestor ingestor = EmbeddingStoreIngestor.builder()
-                .documentSplitter(splitter)
-                .embeddingModel(embeddingModel)
-                .embeddingStore(embeddingStore)
-                .build();
-        Metadata metadata = Metadata.metadata(EMBED_STORE_METADATA_DOCID, doc.getId())
-                .put(EMBED_STORE_METADATA_KNOWLEDGEID, doc.getKnowledgeId())
-                .put(EMBED_STORE_METADATA_DOCNAME, FilenameUtils.getName(doc.getTitle()));
-        Document from = Document.from(content, metadata);
-        ingestor.ingest(from);
-        return metadata.toMap();
+        TokenTextSplitter tokenTextSplitter = new TokenTextSplitter();
+        List<org.springframework.ai.document.Document> documents = tokenTextSplitter.split(document);
+        //在documents的metadata中添加index序号
+        for (int i = 0; i < documents.size(); i++) {
+            Map<String, Object> metadata1 = documents.get(i).getMetadata();
+            //设置序号
+            metadata1.put("index", i);
+            //设置文档名称为原文档名称(i)
+            metadata1.put(EMBED_STORE_METADATA_DOCNAME, metadata1.get(EMBED_STORE_METADATA_DOCNAME) + "(" + i + ")");
+        }
+        pgVectorStore.add(documents);
+        return metadata;
+
+//        // 向量化 date:2025/2/18
+//        AiragModel model = getEmbedModelData(airagKnowledge.getEmbedId());
+//        AiModelOptions modelOp = buildModelOptions(model);
+//        EmbeddingModel embeddingModel = AiModelFactory.createEmbeddingModel(modelOp);
+//        EmbeddingStore<TextSegment> embeddingStore = getEmbedStore(model);
+//        // 删除旧数据
+//        embeddingStore.removeAll(metadataKey(EMBED_STORE_METADATA_DOCID).isEqualTo(doc.getId()));
+//        // 分段器
+//        DocumentSplitter splitter = DocumentSplitters.recursive(DEFAULT_SEGMENT_SIZE, DEFAULT_OVERLAP_SIZE, new OpenAiTokenizer());
+//        // 分段并存储
+//        EmbeddingStoreIngestor ingestor = EmbeddingStoreIngestor.builder()
+//                .documentSplitter(splitter)
+//                .embeddingModel(embeddingModel)
+//                .embeddingStore(embeddingStore)
+//                .build();
+//        Metadata metadata = Metadata.metadata(EMBED_STORE_METADATA_DOCID, doc.getId())
+//                .put(EMBED_STORE_METADATA_KNOWLEDGEID, doc.getKnowledgeId())
+//                .put(EMBED_STORE_METADATA_DOCNAME, FilenameUtils.getName(doc.getTitle()));
+//        Document from = Document.from(content, metadata);
+//        ingestor.ingest(from);
+//        return metadata.toMap();
     }
 
     /**
@@ -226,35 +260,57 @@ public class EmbeddingHandler implements IEmbeddingHandler {
         AiragKnowledge knowledge = airagKnowledgeService.getById(knowId);
         AssertUtils.assertNotEmpty("知识库不存在", knowledge);
         AssertUtils.assertNotEmpty("请填写查询内容", queryText);
-        AiragModel model = getEmbedModelData(knowledge.getEmbedId());
-
-        AiModelOptions modelOp = buildModelOptions(model);
-        EmbeddingModel embeddingModel = AiModelFactory.createEmbeddingModel(modelOp);
-        Embedding queryEmbedding = embeddingModel.embed(queryText).content();
-
-        topNumber = oConvertUtils.getInteger(topNumber, modelOp.getTopNumber());
-        similarity = oConvertUtils.getDou(similarity, modelOp.getSimilarity());
-        EmbeddingSearchRequest embeddingSearchRequest = EmbeddingSearchRequest.builder()
-                .queryEmbedding(queryEmbedding)
-                .maxResults(topNumber)
-                .minScore(similarity)
-                .filter(metadataKey(EMBED_STORE_METADATA_KNOWLEDGEID).isEqualTo(knowId))
+        FilterExpressionBuilder filterExpressionBuilder = new FilterExpressionBuilder();
+        Filter.Expression expression = filterExpressionBuilder.eq(EMBED_STORE_METADATA_KNOWLEDGEID, knowId)
                 .build();
-
-        EmbeddingStore<TextSegment> embeddingStore = getEmbedStore(model);
-        List<EmbeddingMatch<TextSegment>> relevant = embeddingStore.search(embeddingSearchRequest).matches();
+        SearchRequest.Builder builder = new SearchRequest.Builder();
+        SearchRequest build = builder.topK(topNumber)
+                .similarityThreshold(similarity)
+                .query(queryText)
+                .filterExpression(expression)
+                .build();
+        List<org.springframework.ai.document.Document> documents = pgVectorStore.similaritySearch(build);
         List<Map<String, Object>> result = new ArrayList<>();
-        if (oConvertUtils.isObjectNotEmpty(relevant)) {
-            result = relevant.stream().map(matchRes -> {
+        if (oConvertUtils.isObjectNotEmpty(documents)) {
+            result = documents.stream().map(matchRes -> {
                 Map<String, Object> data = new HashMap<>();
-                data.put("score", matchRes.score());
-                data.put("content", matchRes.embedded().text());
-                Metadata metadata = matchRes.embedded().metadata();
-                data.put("chunk", metadata.getInteger("index"));
-                data.put(EMBED_STORE_METADATA_DOCNAME, metadata.getString(EMBED_STORE_METADATA_DOCNAME));
+                data.put("score", matchRes.getScore());
+                data.put("content", matchRes.getText());
+                Map<String, Object> metadata = matchRes.getMetadata();
+                data.put("chunk", metadata.get("index"));
+                data.put(EMBED_STORE_METADATA_DOCNAME, metadata.get(EMBED_STORE_METADATA_DOCNAME));
                 return data;
             }).collect(Collectors.toList());
         }
+//        AiragModel model = getEmbedModelData(knowledge.getEmbedId());
+//
+//        AiModelOptions modelOp = buildModelOptions(model);
+//        EmbeddingModel embeddingModel = AiModelFactory.createEmbeddingModel(modelOp);
+//        Embedding queryEmbedding = embeddingModel.embed(queryText).content();
+//
+//        topNumber = oConvertUtils.getInteger(topNumber, modelOp.getTopNumber());
+//        similarity = oConvertUtils.getDou(similarity, modelOp.getSimilarity());
+//        EmbeddingSearchRequest embeddingSearchRequest = EmbeddingSearchRequest.builder()
+//                .queryEmbedding(queryEmbedding)
+//                .maxResults(topNumber)
+//                .minScore(similarity)
+//                .filter(metadataKey(EMBED_STORE_METADATA_KNOWLEDGEID).isEqualTo(knowId))
+//                .build();
+//
+//        EmbeddingStore<TextSegment> embeddingStore = getEmbedStore(model);
+//        List<EmbeddingMatch<TextSegment>> relevant = embeddingStore.search(embeddingSearchRequest).matches();
+//        List<Map<String, Object>> result = new ArrayList<>();
+//        if (oConvertUtils.isObjectNotEmpty(relevant)) {
+//            result = relevant.stream().map(matchRes -> {
+//                Map<String, Object> data = new HashMap<>();
+//                data.put("score", matchRes.score());
+//                data.put("content", matchRes.embedded().text());
+//                Metadata metadata = matchRes.embedded().metadata();
+//                data.put("chunk", metadata.getInteger("index"));
+//                data.put(EMBED_STORE_METADATA_DOCNAME, metadata.getString(EMBED_STORE_METADATA_DOCNAME));
+//                return data;
+//            }).collect(Collectors.toList());
+//        }
         return result;
     }
 

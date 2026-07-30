@@ -1,0 +1,117 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="org.jeecg.modules.wms.analysis.mapper.BigScreenMapper">
+
+    <!--统计wms_task-->
+    <select id="countTaskList" parameterType="org.jeecg.modules.wms.wmstask.entity.WmsTasks" resultType="org.jeecg.modules.wms.wmstask.entity.WmsTasks">
+        select  count(1)task_count,task_type from wms_tasks t
+        where 1=1
+        <if test="createTimeString != null and createTimeString !=''">
+            and DATE(t.create_time) = #{createTimeString}
+        </if>
+        <if test="taskStatus != null and taskStatus !=''">
+            and t.task_status = #{taskStatus}
+        </if>
+        <!--根据目的仓库查询-->
+        <if test="targetWarehouseId != null and targetWarehouseId!=''">
+            and t.target_warehouse_id = #{targetWarehouseId}
+        </if>
+        <!--根据源仓库查询-->
+        <if test="sourceWarehouseId != null and sourceWarehouseId!=''">
+            and t.source_warehouse_id = #{sourceWarehouseId}
+        </if>
+
+        group by  t.task_type
+    </select>
+    <select id = "countShipmentList" parameterType="org.jeecg.modules.wms.shipment.entity.WmsShipment" resultType="org.jeecg.modules.wms.shipment.entity.WmsShipment">
+        select count(1) shipment_count, shipment_type
+        from wms_shipment s
+        where 1=1
+            <if test="createTimeString != null and createTimeString !=''">
+                and DATE(s.create_time) = #{createTimeString}
+            </if>
+        <if test="status != null and status !=''">
+            and s.status = #{status}
+        </if>
+        <if test="warehouseId != null and warehouseId !=''">
+            and s.order_id in(select woo.id from wms_out_orders woo where woo.warehouse_id = #{warehouseId})
+        </if>
+        group by s.shipment_type
+    </select>
+
+    <select id="countInOrderByMonth" resultType="org.jeecg.modules.wms.analysis.vo.InOrderTrend">
+        SELECT
+            CONCAT(t.month_num, '月') AS name,
+            IFNULL(s.order_count, 0) AS value
+        FROM (
+            SELECT 1 AS month_num UNION ALL
+            SELECT 2 UNION ALL
+            SELECT 3 UNION ALL
+            SELECT 4 UNION ALL
+            SELECT 5 UNION ALL
+            SELECT 6 UNION ALL
+            SELECT 7 UNION ALL
+            SELECT 8 UNION ALL
+            SELECT 9 UNION ALL
+            SELECT 10 UNION ALL
+            SELECT 11 UNION ALL
+            SELECT 12
+        ) t
+        LEFT JOIN (
+            SELECT
+                MONTH(create_time) AS month_num,
+                COUNT(1) AS order_count
+            FROM wms_stock_in_orders
+            WHERE YEAR(create_time) = YEAR(CURDATE())
+            <if test="warehouseId != null and warehouseId != ''">
+                AND warehouse_id = #{warehouseId}
+            </if>
+            GROUP BY MONTH(create_time)
+        ) s ON t.month_num = s.month_num
+        ORDER BY t.month_num
+    </select>
+
+    <select id="countOutOrderByMonth" resultType="org.jeecg.modules.wms.analysis.vo.OutOrderTrend">
+        SELECT
+            CONCAT(t.month_num, '月') AS name,
+            IFNULL(s.order_count, 0) AS value
+        FROM (
+            SELECT 1 AS month_num UNION ALL
+            SELECT 2 UNION ALL SELECT 3 UNION ALL SELECT 4 UNION ALL
+            SELECT 5 UNION ALL SELECT 6 UNION ALL SELECT 7 UNION ALL
+            SELECT 8 UNION ALL SELECT 9 UNION ALL SELECT 10 UNION ALL
+            SELECT 11 UNION ALL SELECT 12
+        ) t
+        LEFT JOIN (
+            SELECT
+                MONTH(create_time) AS month_num,
+                COUNT(1) AS order_count
+            FROM wms_out_orders
+            WHERE YEAR(create_time) = YEAR(CURDATE())
+            <if test="warehouseId != null and warehouseId != ''">
+                AND warehouse_id = #{warehouseId}
+            </if>
+            GROUP BY MONTH(create_time)
+        ) s ON t.month_num = s.month_num
+        ORDER BY t.month_num
+    </select>
+
+    <select id="countOutOrderByOwner" resultType="org.jeecg.modules.wms.analysis.vo.OwnerOutRank">
+        SELECT
+            wco.owner_name AS name,
+            IFNULL(s.order_count, 0) AS total
+        FROM wms_cargo_owners wco
+        LEFT JOIN (
+            SELECT
+                owner_id,
+                COUNT(1) AS order_count
+            FROM wms_out_orders
+            WHERE YEAR(create_time) = YEAR(CURDATE())
+            <if test="warehouseId != null and warehouseId != ''">
+                AND warehouse_id = #{warehouseId}
+            </if>
+            GROUP BY owner_id
+        ) s ON wco.id = s.owner_id
+        ORDER BY total DESC
+    </select>
+</mapper>

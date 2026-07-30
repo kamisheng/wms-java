@@ -1,4 +1,4 @@
-//package org.jeecg.modules.demo.cloud.controller;
+package org.jeecg.modules.demo.cloud.controller;//package org.jeecg.modules.demo.cloud.controller;
 //
 //import com.alibaba.csp.sentinel.annotation.SentinelResource;
 //import io.swagger.annotations.Api;

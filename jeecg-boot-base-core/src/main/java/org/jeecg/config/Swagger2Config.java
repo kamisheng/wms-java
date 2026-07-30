@@ -1,4 +1,4 @@
-//package org.jeecg.config;
+package org.jeecg.config;//package org.jeecg.config;
 //
 //
 //import com.github.xiaoymin.knife4j.spring.annotations.EnableKnife4j;

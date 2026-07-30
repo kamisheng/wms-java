@@ -1,4 +1,4 @@
-//
+package org.jeecg.modules.demo.xxljob;//
 //package org.jeecg.modules.demo.xxljob;
 //
 //import com.xxl.job.core.biz.model.ReturnT;

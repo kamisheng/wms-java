@@ -1,4 +1,4 @@
-//package org.jeecg.config;
+package org.jeecg.config;//package org.jeecg.config;
 //
 //import java.io.IOException;
 //import java.util.ArrayList;

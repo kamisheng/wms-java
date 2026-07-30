@@ -168,6 +168,7 @@ public class ShiroConfig {
         //websocket排除
         filterChainDefinitionMap.put("/websocket/**", "anon");//系统通知和公告
         filterChainDefinitionMap.put("/newsWebsocket/**", "anon");//CMS模块
+        filterChainDefinitionMap.put("/iotwebsocket/**", "anon");//实时图像
         filterChainDefinitionMap.put("/vxeSocket/**", "anon");//JVxeTable无痕刷新示例
 
         //性能监控——安全隐患泄露TOEKN（durid连接池也有）
@@ -181,6 +182,9 @@ public class ShiroConfig {
         filterChainDefinitionMap.put("/WW_verify*", "anon");
 
         filterChainDefinitionMap.put("/openapi/call/**", "anon");
+
+        // AI聊天SSE接口排除（异步线程无法传递Shiro上下文）
+        filterChainDefinitionMap.put("/ai/chat/**", "anon");
 
         // 添加自己的过滤器并且取名为jwt
         Map<String, Filter> filterMap = new HashMap<String, Filter>(1);

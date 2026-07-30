@@ -7,6 +7,7 @@ import org.jeecg.modules.airag.app.service.IAiragChatService;
 import org.jeecg.modules.airag.app.vo.ChatConversation;
 import org.jeecg.modules.airag.app.vo.ChatSendParams;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.jeecg.common.util.SpringContextUtils;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.mvc.method.annotation.SseEmitter;
 
@@ -36,7 +37,14 @@ public class AiragChatController {
     @IgnoreAuth
     @PostMapping(value = "/send")
     public SseEmitter send(@RequestBody ChatSendParams chatSendParams) {
-        return chatService.send(chatSendParams);
+        try {
+            Object bean = SpringContextUtils.getBean("chatController");
+            java.lang.reflect.Method method = bean.getClass().getMethod("send", ChatSendParams.class, jakarta.servlet.http.HttpServletRequest.class);
+            return (SseEmitter) method.invoke(bean, chatSendParams, null);
+        } catch (Exception e) {
+            log.error("转发ChatController失败", e);
+            return chatService.send(chatSendParams);
+        }
     }
 
     /**

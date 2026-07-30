@@ -1,4 +1,4 @@
-//package org.jeecg.common.util.superSearch;
+package org.jeecg.common.util.superSearch;//package org.jeecg.common.util.superSearch;
 //
 //import org.jeecg.common.util.oConvertUtils;
 //

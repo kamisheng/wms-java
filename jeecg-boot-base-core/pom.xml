@@ -38,8 +38,13 @@
 			</snapshots>
 		</repository>
 	</repositories>
-	
+
 	<dependencies>
+		<dependency>
+			<groupId>org.redisson</groupId>
+			<artifactId>redisson</artifactId>
+			<version>3.22.0</version>
+		</dependency>
 		<!--jeecg-tools-->
 		<dependency>
 			<groupId>org.jeecgframework.boot</groupId>
@@ -264,7 +269,7 @@
 			</exclusions>
 		</dependency>
 
-	
+
 	<!--	<dependency>
 			<groupId>com.github.xiaoymin</groupId>
 			<artifactId>knife4j-openapi3-jakarta-spring-boot-starter</artifactId>

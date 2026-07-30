@@ -46,4 +46,9 @@ public class ChatSendParams {
      */
     private List<String> images;
 
+    /**
+     * 用户名
+     */
+    private String username;
+
 }
